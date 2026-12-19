@@ -44,7 +44,24 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'db.json'), 'utf8'));
+/* 新克隆仓库不含被 gitignore 的 data/ 目录；用程序自身结构造最小兜底数据。
+   本测试只做视图渲染冒烟：1 个产品行 + 1 条含缺失字段的快照即可覆盖断言。 */
+const sourceDb = path.join(__dirname, '..', 'data', 'db.json');
+let data;
+if (fs.existsSync(sourceDb)) {
+  data = JSON.parse(fs.readFileSync(sourceDb, 'utf8'));
+} else {
+  const U = require('../lib/util');
+  data = require('../lib/store').defaultState();
+  const at = U.now();
+  const asin = 'B0TEST0001';
+  data.products.push({ id: 'test-product-dom', asin: asin, site: 'JP',
+    addedAt: at, enabled: true, lastSuccessAt: at });
+  data.snapshots.push({ id: 'test-snap-dom', asin: asin, site: 'JP',
+    date: at.slice(0, 10), collectedAt: at, source: 'test-fixture', success: true, errors: [],
+    fields: { title: U.field('测试商品', 'verified', 'test-fixture', at),
+      price: U.field(null, 'unverified', 'test-fixture', at) } });
+}
 // 注入 state 与 kpis（与后端 publicState 一致）
 data.config = { mcpConfigured: true, serverTime: new Date().toISOString() };
 const core = require('../lib/core');

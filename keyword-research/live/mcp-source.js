@@ -1,18 +1,20 @@
 'use strict';
 // 真实数据源：把西柚 MCP 包装成 skill 的 D1/D2/D3 适配器。
-// 凭据只从主工作台 data/secrets.json 读取，不落库、不打印。
-const fs = require('node:fs');
+// 凭据走主工作台统一的 secrets 存储（跟随 LI_DATA_DIR），不落库、不打印。
 const path = require('node:path');
 const https = require('node:https');
+const store = require('../../lib/store');
+const vault = require('../../lib/crypto-vault');
 
 const WORKBENCH = path.resolve(__dirname, '..', '..');
 const USER_TASK = '为 25000mAh 笔记本充电宝（未上架）在 JP 站建立新品词库，竞品 ASIN B0DT4RGDSJ；每轮查询前报积分上限，确认后执行，查后报实际花费';
 
 function loadCred() {
-  const p = path.join(WORKBENCH, 'data', 'secrets.json');
-  const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+  /* 不再硬编码 data/secrets.json：store.getSecrets() 会跟随 LI_DATA_DIR，
+     且 token 可能是 vault 加密后的 v1... 密文，必须解密后才能作为 Bearer 使用。 */
+  const s = store.getSecrets();
   const x = s.xiyou || {};
-  return { endpoint: x.endpoint || 'https://mcp.xydc.com/mcp', token: x.token || '' };
+  return { endpoint: x.endpoint || 'https://mcp.xydc.com/mcp', token: vault.open(x.token || '') };
 }
 
 let seq = 0;
@@ -85,4 +87,4 @@ async function callTool(name, args, intentSummary, cap) {
   return { ok: true, source: 'xydc-mcp', rows: [], cost, raw: data.data };
 }
 
-module.exports = { callTool, creditsOf, USER_TASK, WORKBENCH };
+module.exports = { callTool, creditsOf, loadCred, USER_TASK, WORKBENCH };

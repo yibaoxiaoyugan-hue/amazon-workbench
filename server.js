@@ -109,8 +109,13 @@ function send(res, code, body, type) {
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', c => { data += c; if (data.length > 20e6) { reject(new Error('请求体过大')); req.destroy(); } });
+    let data = '', bytes = 0;
+    /* 按真实字节数限流：中文在 UTF-8 下占 3 字节，用字符串长度会低估约 3 倍。 */
+    req.on('data', c => {
+      bytes += Buffer.isBuffer(c) ? c.length : Buffer.byteLength(String(c), 'utf8');
+      data += c;
+      if (bytes > 20e6) { reject(new Error('请求体过大')); req.destroy(); }
+    });
     req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(new Error('JSON 格式错误')); } });
     req.on('error', reject);
   });
@@ -129,9 +134,9 @@ function publicState() {
   const sec = store.getSecrets();
   const ds = sec.deepseek || {};
   s.config = {
-    mcpConfigured: !!(sec.xiyou && sec.xiyou.token),
+    mcpConfigured: mcp.tokenConfigured(),
     mcpEndpoint: mcp.endpoint(),
-    mcpTokenMasked: mask(vault.open((sec.xiyou && sec.xiyou.token || '').replace(/^Bearer\s+/, ''))),
+    mcpTokenMasked: mask(mcp.token().replace(/^Bearer\s+/, '')),
     deepseekConfigured: !!(ds.apiKey),
     deepseekEndpoint: ds.endpoint || 'https://api.deepseek.com',
     deepseekModel: ds.model || 'deepseek-chat',
@@ -1864,8 +1869,8 @@ async function dispatchInner(action, p) {
       const files = (task && task.files) || [];
       const status = function (key) {
         const f = files.filter(function (x) { return x.type === key; });
-        if (key === 'mcp') return { key, label: svc.SOURCE_LABELS[key], status: sec.xiyou && sec.xiyou.token ? '已连接' : '连接失败',
-          detail: sec.xiyou && sec.xiyou.token ? '西柚 MCP 已配置（工具列表以 tools/list 为准）' : '未配置 Token，无法调用',
+        if (key === 'mcp') return { key, label: svc.SOURCE_LABELS[key], status: mcp.tokenConfigured() ? '已连接' : '连接失败',
+          detail: mcp.tokenConfigured() ? '西柚 MCP 已配置（工具列表以 tools/list 为准）' : '未配置 Token，无法调用',
           fields: 0, lastAt: null, range: null, files: [] };
         const last = f[0];
         return { key, label: svc.SOURCE_LABELS[key], status: last ? '已导入' : '未导入',
@@ -2172,7 +2177,14 @@ function sendMaybeGzip(req, res, abs, buf, type) {
 }
 
 function serveStatic(pathname, res, req) {
-  let rel = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
+  let rel;
+  try {
+    rel = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
+  } catch (e) {
+    /* 如 /% 这类残缺百分号编码会让 decodeURIComponent 抛 URIError，
+       未捕获会让服务进程退出。畸形编码统一按 400 处理。 */
+    return send(res, 400, 'Bad Request', 'text/plain');
+  }
   if (rel.indexOf('..') >= 0) return send(res, 403, 'Forbidden', 'text/plain');
   const abs = path.resolve(PUBLIC, '.' + rel);
   if (!abs.startsWith(PUBLIC)) return send(res, 403, 'Forbidden', 'text/plain');
@@ -2345,7 +2357,13 @@ function enterDemo(p) {
 
 function createServer() {
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+    let url;
+    try {
+      url = new URL(req.url, 'http://localhost');
+    } catch (e) {
+      /* 畸形请求地址不应让请求处理器抛出未捕获异常（否则整个进程退出）。 */
+      return send(res, 400, { ok: false, error: '请求地址格式错误' });
+    }
     if (url.pathname.indexOf('/api/') === 0) {
       if (req.method === 'OPTIONS') return send(res, 204, '');
       if (req.method !== 'POST') return send(res, 405, { ok: false, error: '仅支持 POST' });
@@ -2360,9 +2378,16 @@ function createServer() {
         /* 把已校验的主体带进业务层，供对象归属判断与审计使用 */
         const payload = Object.assign({}, body.payload || {});
         payload._user = g.user || null;
+        /* 前端可能把 token 放在 Authorization 头而非 payload；补齐后，
+           adminOf/me 等依赖 p.token 的业务函数也能识别已鉴权的会话。 */
+        payload.token = payload.token || g.token || '';
         const out = await dispatch(body.action, payload);
         return send(res, 200, out);
-      } catch (e) { return send(res, 200, { ok: false, error: e.message || '服务器错误' }); }
+      } catch (e) {
+        /* 服务端异常是系统故障，用 500 让客户端与监控能区分「业务拒绝」和「系统出错」；
+           body 仍保持 {ok:false,error} 结构，前端按 JSON 解析不受影响。 */
+        return send(res, 500, { ok: false, error: e.message || '服务器错误' });
+      }
     }
     return serveStatic(url.pathname, res, req);
   });

@@ -9,7 +9,41 @@ const path = require('path');
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'li-http-test-'));
 process.env.LI_DATA_DIR = testDir;
 const sourceDb = path.join(__dirname, '..', 'data', 'db.json');
-if (fs.existsSync(sourceDb)) fs.copyFileSync(sourceDb, path.join(testDir, 'db.json'));
+const targetDb = path.join(testDir, 'db.json');
+if (fs.existsSync(sourceDb)) {
+  fs.copyFileSync(sourceDb, targetDb);
+} else {
+  /* 新克隆仓库不含被 gitignore 的 data/ 目录。用程序自身的数据结构造一份最小
+     fixture，只覆盖断言需要的 products / snapshots / plans，避免 npm test 在
+     干净克隆上因缺 fixture 而失败（价格保持 unverified，绝不伪造）。 */
+  const store = require('../lib/store');
+  const U = require('../lib/util');
+  const s = store.defaultState();
+  const at = U.now();
+  const asin = 'B0F6XVZZ6L';
+  s.products.push({ id: 'test-product-1', asin: asin, site: 'JP',
+    addedAt: at, enabled: true, lastSuccessAt: at });
+  s.snapshots.push({
+    id: 'test-snapshot-1', asin: asin, site: 'JP', date: at.slice(0, 10), collectedAt: at,
+    source: 'test-fixture', success: true, errors: [],
+    fields: {
+      title: U.field('测试商品标题', 'verified', 'test-fixture', at),
+      price: U.field(null, 'unverified', 'test-fixture', at),
+      image: U.field(null, 'empty', 'test-fixture', at),
+      currency: U.field(null, 'unverified', 'test-fixture', at),
+      stars: U.field(null, 'unverified', 'test-fixture', at),
+      ratings: U.field(null, 'unverified', 'test-fixture', at),
+      memberPrice: U.field(null, 'unverified', 'test-fixture', at),
+      coupon: U.field(null, 'unverified', 'test-fixture', at),
+      deal: U.field(null, 'unverified', 'test-fixture', at),
+      strikethrough: U.field(null, 'unverified', 'test-fixture', at)
+    }
+  });
+  s.plans.push({ id: 'test-plan-1', site: 'JP', asins: [asin], type: 'member',
+    originalPrice: 1000, startDate: '2026-11-15', endDate: '2026-11-20',
+    status: 'active', source: 'manual', createdAt: at, updatedAt: at });
+  fs.writeFileSync(targetDb, JSON.stringify(s));
+}
 const sourceSec = path.join(__dirname, '..', 'data', 'secrets.json');
 if (fs.existsSync(sourceSec)) fs.copyFileSync(sourceSec, path.join(testDir, 'secrets.json'));
 const server = require('../server').createServer();
@@ -83,6 +117,10 @@ async function ensureSession() {
   });
   await test('敏感数据目录不可访问', async () => {
     const r = await request('/data/db.json'); assert.ok(r.code >= 400);
+  });
+  await test('畸形 URL 返回 400 且服务不崩溃', async () => {
+    const bad = await request('/%'); assert.strictEqual(bad.code, 400);
+    const ok = await request('/'); assert.strictEqual(ok.code, 200);
   });
   await test('state 返回完整业务数据', async () => {
     const r = await rpc('state'); assert.strictEqual(r.ok, true);

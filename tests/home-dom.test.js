@@ -16,6 +16,13 @@ const document = { readyState: 'complete', getElementById(id) { return els[id] |
   createElement(tag) { const e = el('created'); e.tag = tag; created.push(e); return e; },
   body: { appendChild(e) { els['ai-assistant-root'] = e; } } };
 const overview = require('../lib/home').overview();
+/* 新克隆仓库没有历史数据，buildTrends() 会返回空 series，导致趋势图不渲染。
+   这里仅为 DOM 渲染冒烟注入一条测试桩序列（不写回业务库，不影响生产逻辑）。 */
+if (!overview.trends.series.length) {
+  overview.trends.series.push({ key: 'price', label: '售价', unit: 'JPY', basis: 'dates',
+    source: '测试桩', note: '仅用于渲染冒烟',
+    points: [{ date: '2026-12-16', value: 100 }, { date: '2026-12-17', value: 110 }] });
+}
 const sandbox = { window: null, document, console, setTimeout, clearTimeout, URL, Blob: function () {}, navigator: {},
   TextEncoder, Date, Math, JSON, Object, Array, String, Number, Promise,
   fetch: async (url, opt) => { const b = JSON.parse(opt.body);

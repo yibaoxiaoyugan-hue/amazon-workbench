@@ -135,8 +135,13 @@ test('无证据时禁止输出防锈声明', () => {
 
 console.log('\n[AI Listing 诊断 · 端到端流程]');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'diag-test-'));
-fs.copyFileSync(path.join(__dirname, '..', 'data', 'db.json'), path.join(tmp, 'db.json'));
-fs.copyFileSync(path.join(__dirname, '..', 'data', 'secrets.json'), path.join(tmp, 'secrets.json'));
+/* 新克隆仓库不含被 gitignore 的 data/ 目录；用程序自身的空库结构兜底。
+   本测试自行创建诊断任务，不依赖历史业务数据。 */
+const sourceDb = path.join(__dirname, '..', 'data', 'db.json');
+const sourceSec = path.join(__dirname, '..', 'data', 'secrets.json');
+if (fs.existsSync(sourceDb)) fs.copyFileSync(sourceDb, path.join(tmp, 'db.json'));
+else fs.writeFileSync(path.join(tmp, 'db.json'), JSON.stringify(require('../lib/store').defaultState()));
+if (fs.existsSync(sourceSec)) fs.copyFileSync(sourceSec, path.join(tmp, 'secrets.json'));
 process.env.LI_DATA_DIR = tmp;
 const { dispatch } = require('../server');
 let taskId = '';

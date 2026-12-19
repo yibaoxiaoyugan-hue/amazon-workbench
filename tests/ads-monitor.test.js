@@ -99,9 +99,19 @@ t('无数据时不能出现执行后的指标', function () {
 
 console.log('\n[有数据时自动对比]');
 t('导入执行后数据并对比', function () {
-  /* 执行日 12/13 之后：CPC 从 140 降到 110，但订单从 6/天 掉到 4/天 */
-  const after = mk([14, 15, 16, 17].map(function (d) {
-    return ['2026-12-' + d, 'C1', '麦克风', 4200, 100, 11000, 20000, 4];
+  /* 执行日取项目实际 executedAt（代码用 Date.now()，会随时间变），after 数据必须
+     严格晚于执行日；写死日期会随时间推移失效，导致被判为 waiting。 */
+  const s0 = require(path.join(ROOT, 'lib/store.js')).load();
+  const pj0 = arr(s0.adsProjects).find(function (x) { return x.id === PID; });
+  const execDay = String(pj0.executedAt || '').slice(0, 10);
+  const afterDate = function (n) {
+    const d = new Date(execDay + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  /* 执行日之后：CPC 从 140 降到 110，但订单从 6/天 掉到 4/天 */
+  const after = mk([1, 2, 3, 4].map(function (n) {
+    return [afterDate(n), 'C1', '麦克风', 4200, 100, 11000, 20000, 4];
   }));
   const im = D.importReport({ text: after, fileName: 'after.csv' });
   assert.strictEqual(im.ok, true);
