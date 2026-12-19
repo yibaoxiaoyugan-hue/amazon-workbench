@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授权中心 · 亚马逊 AI 工作台</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=20261210f">
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261210f">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261210f">
+<link rel="stylesheet" href="/css/grant.css?v=20261210f">
+</head>
+<body>
+
+<!-- 未授权：未登录或不是管理员 -->
+<div id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-mark">✦</div>
+    <h2 id="gate-title">需要管理员登录</h2>
+    <p id="gate-desc">授权中心只有创作者（AI 管理员）可以打开。请用管理员账号登录后重试。</p>
+    <div class="gate-actions">
+      <a class="btn primary" id="gate-login" href="/login.html">去登录</a>
+      <a class="btn" id="gate-back" href="/">返回工作台</a>
+    </div>
+  </div>
+</div>
+
+<!-- 授权中心主体 -->
+<div id="app" class="g-wrap" hidden>
+  <header class="g-top">
+    <div class="g-top-l">
+      <span class="g-mark"><img src="/logo-mark-96.png?v=20261210f" alt="羊帆出海" width="26" height="26" /></span>
+      <span class="g-brand">授权中心</span>
+      <span class="g-sep"></span>
+      <span class="g-sub">给团队成员开账号、发权限</span>
+    </div>
+    <div class="g-top-r">
+      <span class="g-admin" id="g-admin">管理员</span>
+      <a class="g-back" href="/" title="返回工作台">返回工作台 ↗</a>
+    </div>
+  </header>
+
+  <main class="g-main">
+    <section class="g-head">
+      <div>
+        <h1>成员与权限</h1>
+        <p>这里是独立的授权中心，和运营工作台完全分开。给多少人开权限都在这里完成，账号凭证可一键复制发给对方。</p>
+      </div>
+    </section>
+
+    <section class="g-stats" id="g-stats"></section>
+
+    <section class="g-panel">
+      <div class="g-toolbar">
+        <input class="g-input g-search" id="g-q" type="text" placeholder="搜索用户名 / 邮箱 / 手机号 / 姓名…" autocomplete="off">
+        <div class="g-tools">
+          <button class="btn" data-act="batch">批量导入账号</button>
+          <button class="btn" data-act="export">导出账号清单</button>
+          <button class="btn primary" data-act="new">＋ 新建账号</button>
+        </div>
+      </div>
+      <div class="g-note" id="g-note"></div>
+      <div class="g-table-wrap" id="g-table"></div>
+    </section>
+
+    <p class="g-foot">只有 AI 管理员可见 · 运营账号无法打开此页面 · 停用或改口令会立即让对方掉线</p>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="g-toast" hidden></div>
+</div>
+
+<script src="/js/grant.js?v=20261210f"></script>
+</body>
+</html>

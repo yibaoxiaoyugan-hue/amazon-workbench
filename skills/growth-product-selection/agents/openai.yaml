@@ -1,0 +1,13 @@
+interface:
+  display_name: 羊帆出海 · 爆款潜力分析
+  short_description: 面向亚马逊选品，识别销量持续加速的产品并排查低基数、促销干扰，标注证据、数据缺口及下一步。
+  default_prompt: 使用 $growth-product-selection 执行爆款潜力分析，按当前站点与选中对象给出可复核结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

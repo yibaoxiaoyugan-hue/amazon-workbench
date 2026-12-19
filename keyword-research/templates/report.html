@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+  新品关键词调研 · 自包含 HTML 报告模板
+  自有品牌水印，结论最前，缺值渲染为「待补」，不静默替换为 0 或空字符串。
+
+  字段映射说明（占位符名 -> workflow.json 步骤输出，占位符用双花括号包裹）：
+    SUMMARY_TOTAL        <- step_3 去重后词数 + step_5 分类后相关词数
+    SUMMARY_ROUNDS       <- step_1/step_2 各轮扩展贡献
+    SUMMARY_DISTRIBUTION <- step_5 四类标签分布
+    SUMMARY_NEGATIVES    <- step_4 否定词表 N 数量
+    SUMMARY_COMPLETENESS <- step_6 指标列完整率
+    SUMMARY_DEGRADATION  <- step_2/step_6 降级原因列表
+    KEYWORD_ROWS         <- step_6 词库表 T 的 12 列行
+    NEGATIVE_ROWS        <- step_4 否定词表 N 的 4 列行
+    CATEGORY_NOTES       <- step_5 每类代表词与判断依据
+    METHOD_NOTES         <- step_0~step_6 口径说明
+    META_SOURCES         <- 运行元信息:数据来源
+    META_SITE            <- 运行元信息:站点
+    META_ASOF            <- 运行元信息:截止日期
+
+  渲染规则：任一占位符取值为 null/undefined/空字符串时，一律渲染为「待补」。
+  列顺序（ABA 字段按原始口径，份额与率严格分列）：关键词 / 词类型 / ABA排名 / 周搜索量 /
+  竞争难度 / 竞争难度分级 / 参考点击率(CTR，无来源标未查) / 参考转化率(CVR) /
+  ABA前3ASIN / 前3点击份额 / 前3转化份额 / ABA报告期 / 发现轮次 / 来源竞品ASIN /
+  相关性判定理由 / 数据状态。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新品关键词词库报告</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:32px;color:#222;background:#fff}
+  .brand{float:right;color:#6b5bd2;font-weight:600;font-size:13px}
+  h1{font-size:22px;margin-bottom:4px}
+  h2{font-size:16px;margin-top:26px;border-left:4px solid #6b5bd2;padding-left:10px}
+  h3{font-size:13px;margin-top:18px;color:#4b3f9e}
+  table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px}
+  th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f1fb;white-space:nowrap}
+  .miss{color:#a00}
+  section{margin-top:18px}
+  .summary{background:#f7f6fd;border:1px solid #e3dff8;border-radius:8px;padding:14px}
+  .degrade{color:#8a5a00;background:#fff8e6;border:1px solid #f0dCA0;border-radius:6px;padding:8px 12px}
+  .note{font-size:12px;color:#555;background:#fafafe;border-left:3px solid #c9c1ec;padding:8px 10px;margin-top:10px}
+  #handoff div{padding:3px 0;font-size:12px;color:#444}
+  footer{margin-top:30px;padding-top:12px;border-top:1px solid #ddd;color:#666;font-size:12px}
+</style>
+</head>
+<body>
+<span class="brand">{{BRAND}}</span>
+<h1>新品关键词词库报告</h1>
+<div class="summary" id="summary">
+  <h2>结论摘要</h2>
+  <p>相关词 {{SUMMARY_TOTAL}} 个；否定词 {{SUMMARY_NEGATIVES}} 个；分类分布：{{SUMMARY_DISTRIBUTION}}；指标完整度：{{SUMMARY_COMPLETENESS}}。</p>
+  <p>{{SUMMARY_ROUNDS}}</p>
+  <div class="degrade" id="degradation">{{SUMMARY_DEGRADATION}}</div>
+</div>
+
+<section>
+  <h2>三轮取数与积分明细</h2>
+  {{ROUND_TABLE}}
+  <div class="note" id="asin-note">{{ASIN_NOTE}}</div>
+</section>
+
+<section>
+  <h2>词的去向对账</h2>
+  {{RECONCILE_TABLE}}
+</section>
+
+<section>
+  <h2>分类方案汇总</h2>
+  {{CATEGORY_TABLE}}
+</section>
+
+<section>
+  <h2>头部词样例（按类分节）</h2>
+  <div id="samples">{{SAMPLE_SECTIONS}}</div>
+</section>
+
+<section>
+  <h2>词库总表</h2>
+  <table id="keyword-table">
+    <thead><tr>
+      <th>关键词</th><th>中文</th><th>词类型</th><th>ABA排名</th><th>周搜索量</th><th>竞争难度</th>
+      <th>竞争难度分级</th><th>参考点击率(CTR)</th><th>参考转化率(CVR)</th>
+      <th>ABA前3ASIN</th><th>前3点击份额</th><th>前3转化份额</th><th>ABA报告期</th>
+      <th>发现轮次</th><th>来源竞品ASIN</th><th>相关性判定理由</th><th>数据状态</th>
+    </tr></thead>
+    <tbody>
+      {{KEYWORD_ROWS}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>待确认词（分类为「待定」，共 {{PENDING_WORD_COUNT}} 词）</h2>
+  {{PENDING_WORD_TABLE}}
+</section>
+
+<section>
+  <h2>分类解读</h2>
+  <div id="category-notes">{{CATEGORY_NOTES}}</div>
+</section>
+
+<section>
+  <h2>否定词清单</h2>
+  <table id="negative-table">
+    <thead><tr><th>关键词</th><th>判定理由</th><th>来源</th><th>被否轮次</th></tr></thead>
+    <tbody>
+      {{NEGATIVE_ROWS}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>方法与口径说明</h2>
+  <div id="method-notes">{{METHOD_NOTES}}</div>
+</section>
+
+<section>
+  <h2>交付说明与遗留</h2>
+  <div id="handoff">{{HANDOFF_NOTES}}</div>
+</section>
+
+<footer>
+  <p>数据来源：{{META_SOURCES}}　|　站点：{{META_SITE}}　|　截止日期：{{META_ASOF}}</p>
+</footer>
+</body>
+</html>

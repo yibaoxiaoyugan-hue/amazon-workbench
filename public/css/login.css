@@ -1,0 +1,154 @@
+/* 登录页样式：独立于工作台主样式，避免互相影响 */
+:root {
+  --lg-primary: #7872F6;
+  --lg-primary-dark: #625BE8;
+  --lg-ink: #1E2233;
+  --lg-ink-2: #5B6278;
+  --lg-ink-3: #9BA2B5;
+  --lg-border: #E6E8F2;
+  --lg-bg: #F4F5FB;
+  --lg-red: #E85757;
+  --lg-green: #29B37A;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", Arial, sans-serif;
+  background: var(--lg-bg); color: var(--lg-ink); font-size: 14px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.lg-wrap { display: flex; min-height: 100vh; }
+
+/* ---------- 左：品牌区 ---------- */
+.lg-brand {
+  flex: 0 0 45%; max-width: 620px; min-height: 100vh; position: relative; overflow: hidden;
+  padding: 44px 52px; color: #fff; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #4C46C8 0%, #6C63F0 46%, #8C7BF7 100%);
+}
+.lg-brand::before, .lg-brand::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%);
+}
+.lg-brand::before { width: 460px; height: 460px; right: -170px; top: -130px; }
+.lg-brand::after { width: 320px; height: 320px; left: -120px; bottom: -90px; opacity: .55; }
+.lg-brand-top { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.lg-mark {
+  width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 2px 10px rgba(30,20,90,.18);
+}
+.lg-mark img { width: 32px; height: 32px; display: block; object-fit: contain; }
+.lg-brand-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+.lg-brand-sub { font-size: 12px; color: rgba(255,255,255,.72); }
+.lg-hero { margin-top: 72px; position: relative; z-index: 1; }
+.lg-hero h1 { font-size: 30px; line-height: 1.4; margin: 0 0 16px; font-weight: 700; letter-spacing: -.4px; }
+.lg-hero p { margin: 0; font-size: 13.5px; line-height: 1.85; color: rgba(255,255,255,.8); max-width: 400px; }
+.lg-points { list-style: none; padding: 0; margin: 40px 0 0; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 18px; }
+.lg-points li { display: flex; gap: 12px; align-items: flex-start; }
+.lg-dot { width: 7px; height: 7px; border-radius: 50%; background: #C7C2FF; margin-top: 8px; flex: 0 0 7px; box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+.lg-points b { display: block; font-size: 13px; font-weight: 600; }
+.lg-points small { display: block; font-size: 12px; color: rgba(255,255,255,.7); line-height: 1.6; margin-top: 2px; }
+.lg-brand-foot { margin-top: auto; padding-top: 40px; font-size: 11.5px; color: rgba(255,255,255,.55); position: relative; z-index: 1; }
+
+/* ---------- 右：表单区 ---------- */
+.lg-panel {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 24px; background: #fff;
+}
+.lg-card { width: 100%; max-width: 388px; }
+.lg-card-head h2 { font-size: 23px; margin: 0 0 6px; font-weight: 700; letter-spacing: -.3px; }
+.lg-card-head p { margin: 0 0 24px; font-size: 13px; color: var(--lg-ink-2); }
+
+.lg-seg {
+  display: flex; gap: 4px; padding: 4px; background: #F2F3F9; border-radius: 10px; margin-bottom: 20px;
+}
+.lg-seg-btn {
+  flex: 1; border: 0; background: transparent; color: var(--lg-ink-2); font-size: 13px;
+  padding: 8px 0; border-radius: 7px; cursor: pointer; font-family: inherit; transition: all .16s;
+}
+.lg-seg-btn:hover { color: var(--lg-ink); }
+.lg-seg-btn.active { background: #fff; color: var(--lg-primary-dark); font-weight: 600; box-shadow: 0 1px 3px rgba(35,40,90,.1); }
+
+.lg-field { margin-bottom: 15px; }
+.lg-field label { display: block; font-size: 12.5px; color: var(--lg-ink-2); margin-bottom: 6px; font-weight: 500; }
+.lg-input {
+  width: 100%; height: 42px; padding: 0 13px; font-size: 14px; font-family: inherit; color: var(--lg-ink);
+  background: #FAFAFE; border: 1px solid var(--lg-border); border-radius: 10px; outline: none;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+.lg-input::placeholder { color: #B4B9C8; font-size: 13px; }
+.lg-input:hover { border-color: #D8DAE9; }
+.lg-input:focus { border-color: var(--lg-primary); background: #fff; box-shadow: 0 0 0 3px rgba(120,114,246,.14); }
+.lg-pwd-wrap { position: relative; }
+.lg-pwd-wrap .lg-input { padding-right: 58px; }
+.lg-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent;
+  color: var(--lg-ink-3); font-size: 12px; padding: 6px 8px; cursor: pointer; font-family: inherit; border-radius: 6px;
+}
+.lg-eye:hover { color: var(--lg-primary); background: #F3F2FF; }
+
+.lg-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 18px; }
+.lg-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--lg-ink-2); cursor: pointer; }
+.lg-check input { width: 14px; height: 14px; accent-color: var(--lg-primary); margin: 0; }
+.lg-link { border: 0; background: transparent; color: var(--lg-primary); font-size: 12.5px; cursor: pointer; font-family: inherit; padding: 0; }
+.lg-link:hover { text-decoration: underline; }
+
+.lg-err {
+  background: #FDECEC; border: 1px solid #F8D5D5; color: #C63B3B;
+  font-size: 12.5px; padding: 9px 12px; border-radius: 9px; margin-bottom: 14px; line-height: 1.6;
+}
+.lg-submit {
+  width: 100%; height: 44px; border: 0; border-radius: 10px; color: #fff; font-size: 14.5px; font-weight: 600;
+  font-family: inherit; cursor: pointer; letter-spacing: .3px;
+  background: linear-gradient(135deg, #7C75F8 0%, #625BE8 100%);
+  box-shadow: 0 6px 18px rgba(98,91,232,.28); transition: transform .16s, box-shadow .16s, opacity .16s;
+}
+.lg-submit:hover { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(98,91,232,.34); }
+.lg-submit:active { transform: translateY(0); }
+.lg-submit:disabled { opacity: .65; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.lg-switch { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--lg-ink-2); }
+.lg-switch .lg-link { font-size: 12.5px; font-weight: 600; }
+
+.lg-note {
+  margin-top: 18px; font-size: 12px; color: var(--lg-ink-3); line-height: 1.75;
+  padding-top: 16px; border-top: 1px dashed var(--lg-border);
+}
+.lg-tip { margin-top: 28px; font-size: 11.5px; color: var(--lg-ink-3); display: flex; align-items: center; gap: 7px; }
+.lg-tip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lg-green); box-shadow: 0 0 0 3px rgba(41,179,122,.14); }
+
+/* ---------- 适配 ---------- */
+@media (max-width: 980px) {
+  .lg-brand { flex: 0 0 40%; padding: 34px 34px; }
+  .lg-hero { margin-top: 48px; }
+  .lg-hero h1 { font-size: 25px; }
+  .lg-points { gap: 14px; margin-top: 30px; }
+}
+@media (max-width: 760px) {
+  .lg-wrap { flex-direction: column; }
+  .lg-brand { min-height: auto; max-width: none; flex: none; padding: 26px 22px 30px; }
+  .lg-hero { margin-top: 26px; }
+  .lg-hero h1 { font-size: 22px; }
+  .lg-hero p { font-size: 12.5px; }
+  .lg-points, .lg-brand-foot { display: none; }
+  .lg-panel { padding: 28px 20px 40px; justify-content: flex-start; }
+  .lg-card { max-width: 420px; }
+  .lg-card-head h2 { font-size: 20px; }
+}
+
+/* 演示入口：放在登录按钮下方，比"注册账号"更显眼但不抢主按钮 */
+.lg-demo { margin-top: 14px; }
+.lg-demo-btn { display: flex; width: 100%; align-items: center; gap: 10px;
+  border: 1px dashed #C9C2FB; background: linear-gradient(135deg, #FBFAFF 0%, #F5F2FF 100%);
+  border-radius: 10px; padding: 10px 12px; cursor: pointer; font-family: inherit;
+  text-align: left; transition: .15s; }
+.lg-demo-btn:hover { border-color: #8E7BF0; background: linear-gradient(135deg, #F6F3FF 0%, #EDE8FF 100%); }
+.lg-demo-btn:disabled { opacity: .7; cursor: default; }
+.lg-demo-ico { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px;
+  background: #6C5CE7; color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; }
+.lg-demo-t { flex: 1; min-width: 0; }
+.lg-demo-t b { display: block; font-size: 12.5px; color: #3B3470; font-weight: 600; }
+.lg-demo-t small { display: block; font-size: 10px; color: #8E87B0; margin-top: 2px; }
+.lg-demo-go { color: #6C5CE7; font-size: 14px; }
+.lg-demo-tip { font-size: 9.5px; color: #B0A9CE; text-align: center; margin-top: 6px; }

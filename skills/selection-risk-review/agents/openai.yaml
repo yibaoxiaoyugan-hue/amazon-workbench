@@ -1,0 +1,13 @@
+interface:
+  display_name: 羊帆出海 · 选品风险检查
+  short_description: 面向亚马逊选品，排查候选产品的市场、供应链、资金、知识产权及合规风险，标注证据、数据缺口及下一步。
+  default_prompt: 使用 $selection-risk-review 执行选品风险检查，按当前站点与选中对象给出可复核结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

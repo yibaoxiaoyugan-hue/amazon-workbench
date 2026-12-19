@@ -1,0 +1,13 @@
+interface:
+  display_name: 羊帆出海 · 关键词选品
+  short_description: 面向亚马逊选品，从买家搜索需求反推产品机会和关联ASIN，标注证据、数据缺口及下一步。
+  default_prompt: 使用 $keyword-selection 执行关键词选品，按当前站点与选中对象给出可复核结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

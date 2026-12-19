@@ -1,0 +1,18 @@
+{
+  "name": "listing-inspection-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "亚马逊ai智能工作台 羊帆出海（零依赖 Node.js + 原生 JS）",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node migrations/001_promotion.js",
+    "seed": "node migrations/002_seed_real_asins.js",
+    "test": "node tests/logic.test.js && node tests/http.test.js && node tests/dom.test.js && node tests/competitor.test.js && node tests/diagnosis.test.js && node tests/listing-services.test.js && node tests/selection.test.js && node tests/selection-dom.test.js && node tests/home.test.js && node tests/home-dom.test.js && node tests/agent.test.js && node tests/ai-workbench-dom.test.js && node tests/app-center.test.js && node tests/app-center-dom.test.js && node tests/knowledge-base.test.js && node tests/knowledge-base-dom.test.js && node tests/navigation.test.js && node tests/navigation-dom.test.js && node tests/listing-gen.test.js && node tests/listing-gen-dom.test.js && node tests/ai-workspace.test.js && node tests/llm-models.test.js && node tests/action-binding.test.js && node tests/ai-team.test.js && node tests/agent-brief.test.js && node tests/launch-flow.test.js && node tests/monitor-center.test.js && node tests/monitor-dom.test.js && node tests/connectors.test.js && node tests/agent-hub.test.js && node tests/ai-logs.test.js && node tests/holidays.test.js && node tests/inspection-calendar-dom.test.js && node tests/ops-admin.test.js && node tests/report-scheduler.test.js && node tests/growth-acceptance.test.js && node tests/compliance-skill.test.js && node tests/listing-autorun.test.js && node tests/connect-keys.test.js && node tests/agent-office.test.js && node tests/store-cache.test.js && node tests/image-test.test.js && node tests/image-test-dom.test.js && node tests/listing-v8.test.js && node tests/listing-v8-dom.test.js && node tests/listing-v8-render.test.js && node tests/listing-all-stages-render.test.js && node tests/listing-v9.test.js && node tests/listing-v9-dom.test.js && node tests/listing-agent-chat.test.js && node tests/listing-agent-dom.test.js && node tests/agent-health.test.js && node tests/agent-toolcall.test.js && node tests/agent-runtime.test.js && node tests/agent-stage36.test.js && node tests/agent-orchestrator.test.js && node tests/agent-automation.test.js && node tests/agent-selection-score.test.js && node tests/aud-001-auth.test.js && node tests/aud-002-selection-load.test.js && node tests/aud-003-004-render-loop.test.js && node tests/agent-panel-ux.test.js && node tests/platform-console.test.js && node tests/launch-project.test.js && node tests/promo-monitor.test.js && node tests/demo-performance.test.js && node tests/account-isolation.test.js && node tests/office-walk.test.js && node tests/aplus-final.test.js && node tests/form-controls.test.js && node tests/supply-core.test.js && node tests/supply-brief.test.js && node tests/supply-link.test.js && node tests/selection-assistant.test.js && node tests/selection-skills.test.js && node tests/selection-workspace.test.js && node tests/selection-collab.test.js && node tests/mcp-hub.test.js && node tests/selection-project.test.js && node tests/ads-pro.test.js && node tests/ads-exec.test.js && node tests/ads-monitor.test.js && node tests/ads-review.test.js && node tests/listing-skills.test.js && node tests/inspect-flow.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

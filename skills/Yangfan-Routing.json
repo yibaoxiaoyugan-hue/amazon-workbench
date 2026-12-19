@@ -1,0 +1,413 @@
+{
+  "name": "羊帆出海 · 选品助手",
+  "version": "1.0.0",
+  "type": "host_mapping_spec",
+  "instructions": [
+    "本文件用于开发映射，不含密钥或执行代码。将对应名称的 Skill 放入宿主配置的技能目录，以 name 绑定。",
+    "优先使用显式指定的技能或界面模式，否则按当前页面及用户意图选择一个入口。下游为可选建议，禁止全量串行执行。",
+    "候选池增删、定时配置与通知由宿主处理。策略页只配置模式，用户明确试跑后才执行。",
+    "先读取已授权快照，再按预算补数据。显示证据与缺口。未绑定工具可导入报表。",
+    "同一任务按企业、任务、对象、动作和版本去重。正式写入先检查权限和授权，按返回回执更新界面。"
+  ],
+  "pages": {
+    "商机发现": [
+      "growth-product-selection",
+      "blue-ocean-selection",
+      "new-product-selection",
+      "keyword-selection",
+      "competitor-store-selection",
+      "review-opportunity-selection",
+      "supply-chain-selection",
+      "product-line-extension"
+    ],
+    "候选产品池": [
+      "market-research",
+      "product-comparison",
+      "profit-analysis",
+      "selection-risk-review",
+      "selection-decision",
+      "selection-report"
+    ],
+    "市场调研": [
+      "market-research",
+      "review-opportunity-selection",
+      "keyword-selection"
+    ],
+    "产品对比": [
+      "product-comparison",
+      "profit-analysis"
+    ],
+    "选品决策": [
+      "profit-analysis",
+      "selection-risk-review",
+      "selection-decision",
+      "selection-report"
+    ],
+    "选品策略": [
+      "growth-product-selection",
+      "blue-ocean-selection",
+      "new-product-selection",
+      "keyword-selection",
+      "competitor-store-selection",
+      "review-opportunity-selection",
+      "supply-chain-selection",
+      "product-line-extension"
+    ]
+  },
+  "input_fields": [
+    "tenant_id",
+    "task_id",
+    "page",
+    "mode",
+    "marketplace",
+    "selected_ids",
+    "filters",
+    "snapshot_ids",
+    "policy_version",
+    "tool_budget"
+  ],
+  "output_example": {
+    "skill": "new-product-selection",
+    "status": "blocked",
+    "items": [],
+    "evidence": [],
+    "missing": [
+      "缺站点或上架日期"
+    ],
+    "next": "补充报表"
+  },
+  "routes": [
+    {
+      "skill": "growth-product-selection",
+      "label": "爆款潜力分析",
+      "trigger": "识别销量持续加速的产品并排查低基数、促销干扰",
+      "inputs": "站点、类目或ASIN池、至少两个等长完整周期的销量，判断加速需三个周期",
+      "capability_hints": [
+        "product_research",
+        "asin_sales_trend",
+        "keepa_info",
+        "asin_coupon_trend",
+        "西柚流量趋势"
+      ],
+      "result_fields": "周期销量、净增、增幅、干扰项、验证计划",
+      "next_options": [
+        "market-research"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e4670b07c8191911902c10a80401b"
+    },
+    {
+      "skill": "blue-ocean-selection",
+      "label": "蓝海市场分析",
+      "trigger": "比较细分市场需求、集中度和新品进入机会",
+      "inputs": "站点、可比细分类目或需求词组、同期需求量、品牌份额样本",
+      "capability_hints": [
+        "market_research",
+        "market_brand_concentration",
+        "market_product_demand_trend",
+        "market_listing_date_distribution"
+      ],
+      "result_fields": "市场边界、需求、CR3、进入证据、置信限制",
+      "next_options": [
+        "market-research"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e46a956d88191882cded6d08c7443"
+    },
+    {
+      "skill": "new-product-selection",
+      "label": "新品黑马筛选",
+      "trigger": "寻找低评价、高销量且上架较短的新品",
+      "inputs": "站点、观察日、上架日期、销量周期与评价字段，明确价格及门槛",
+      "capability_hints": [
+        "product_research",
+        "asin_detail",
+        "asin_sales_trend",
+        "西柚变体查询"
+      ],
+      "result_fields": "ASIN、日龄、销量层级、评价口径、筛选命中、风险",
+      "next_options": [
+        "market-research"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e46c1ee988191bbaf84b2422de657"
+    },
+    {
+      "skill": "keyword-selection",
+      "label": "关键词选品",
+      "trigger": "从买家搜索需求反推产品机会和关联ASIN",
+      "inputs": "站点、种子词或关键词表、周期，区分搜索量和排名",
+      "capability_hints": [
+        "keyword_research",
+        "keyword_miner",
+        "keyword_research_trends",
+        "traffic_source",
+        "ABA报表"
+      ],
+      "result_fields": "原词、意图簇、需求指标、代表ASIN、产品假设",
+      "next_options": [
+        "blue-ocean-selection",
+        "market-research"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e46d7fe508191a27c075a41c4cdd5"
+    },
+    {
+      "skill": "competitor-store-selection",
+      "label": "竞店选品",
+      "trigger": "跟踪指定卖家商品变化并辨别真正新品",
+      "inputs": "站点、卖家ID或可核验店铺、观察时间及商品清单，增量需历史快照",
+      "capability_hints": [
+        "product_research 卖家过滤",
+        "asin_detail",
+        "店铺快照或清单导入"
+      ],
+      "result_fields": "卖家、基线时间、覆盖率、变化类别、首发证据、跟踪日期",
+      "next_options": [
+        "new-product-selection"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e46ef6b3c81919e5af5bae08da445"
+    },
+    {
+      "skill": "review-opportunity-selection",
+      "label": "差评改良分析",
+      "trigger": "提取多语言差评痛点并转化为可验证的产品改良需求",
+      "inputs": "评论ID或行号、原文、产品、日期与样本范围，尽量带星级和版本",
+      "capability_hints": [
+        "review",
+        "客服记录",
+        "退货表",
+        "企业规格库"
+      ],
+      "result_fields": "主题、n/N、证据行、场景、改良方案、验证方法",
+      "next_options": [
+        "supply-chain-selection"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e470ad5ac8191ad837fc2b8348777"
+    },
+    {
+      "skill": "supply-chain-selection",
+      "label": "供应链选品",
+      "trigger": "从工厂目录、报价或样品反向匹配亚马逊市场",
+      "inputs": "目标站点、型号、规格或图片，测算需报价币种、计价单位、MOQ及有效期",
+      "capability_hints": [
+        "报价表解析",
+        "OCR",
+        "企业产品库",
+        "keyword_miner",
+        "product_research"
+      ],
+      "result_fields": "供应商型号、对标ASIN、匹配依据、最低采购款、询价清单",
+      "next_options": [
+        "profit-analysis"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e4734a2608191b75a914220441bdd"
+    },
+    {
+      "skill": "product-line-extension",
+      "label": "产品线延伸",
+      "trigger": "基于自有产品、客户需求或关联流量规划配件、套装与升级款",
+      "inputs": "现有SKU或ASIN、产品参数、目标客群及可用关联证据",
+      "capability_hints": [
+        "traffic_listing",
+        "traffic_source",
+        "keyword_miner",
+        "review",
+        "企业产品库"
+      ],
+      "result_fields": "主SKU、关联方案、需求证据、兼容缺口、内部替代风险、实验",
+      "next_options": [
+        "keyword-selection",
+        "market-research"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e474eb7588191a90d3da8c2c0762f"
+    },
+    {
+      "skill": "market-research",
+      "label": "选品市场调研",
+      "trigger": "围绕候选产品、关键词或细分市场做亚马逊进入可行性调研",
+      "inputs": "市场边界、站点、时期、研究对象，尽量提供价格带和目标客群",
+      "capability_hints": [
+        "market_research",
+        "asin_competitor",
+        "market_brand_concentration",
+        "keyword_research_trends",
+        "西柚流量",
+        "review"
+      ],
+      "result_fields": "市场定义、样本台账、七节结论、依据、反证、下一步验证",
+      "next_options": [
+        "product-comparison",
+        "selection-decision"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e4768afe881919f8a1898b28e9053"
+    },
+    {
+      "skill": "product-comparison",
+      "label": "选品方案对比",
+      "trigger": "对比二至五个亚马逊候选方案并解释取舍",
+      "inputs": "候选ID、调研快照、评价目标、时间与价格口径，评分需权重与基准",
+      "capability_hints": [
+        "候选池",
+        "调研报告",
+        "profit-analysis结果",
+        "评分配置"
+      ],
+      "result_fields": "原值矩阵、评分依据、雷达数据、优势短板、敏感条件",
+      "next_options": [
+        "selection-decision"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e4781e6e881918b1102e3329cb9d9"
+    },
+    {
+      "skill": "profit-analysis",
+      "label": "选品成本利润分析",
+      "trigger": "测算亚马逊新品单件贡献、保本销量、广告空间和首批资金",
+      "inputs": "售价、折扣、税费口径、采购、包装、头程、平台佣金、配送、仓储、推广、退货损耗、固定成本、销量和汇率",
+      "capability_hints": [
+        "供应商报价",
+        "费用估算",
+        "企业费率表",
+        "计算程序"
+      ],
+      "result_fields": "成本明细、公式、单件贡献、贡献率、保本量、现金需求、敏感性",
+      "next_options": [
+        "selection-decision"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e479aaa788191a7d689746966b721"
+    },
+    {
+      "skill": "selection-risk-review",
+      "label": "选品风险检查",
+      "trigger": "排查候选产品的市场、供应链、资金、知识产权及合规风险",
+      "inputs": "目标站点、具体型号与用途、销售方式、拟上市日期、现有资料和企业红线",
+      "capability_hints": [
+        "调研快照",
+        "利润情景",
+        "供应商材料",
+        "官方政策和监管来源",
+        "商标检索"
+      ],
+      "result_fields": "风险项、严重度、证据、受阻动作、补证清单、解除条件",
+      "next_options": [
+        "selection-decision"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e47b646e4819195103ecc78e03747"
+    },
+    {
+      "skill": "selection-decision",
+      "label": "选品决策",
+      "trigger": "综合市场、利润和风险证据提出打样、观察、淘汰或立项评审建议",
+      "inputs": "候选ID、最新调研、成本情景、企业预算、风险记录与审批权限",
+      "capability_hints": [
+        "调研快照",
+        "对比矩阵",
+        "利润测算结果",
+        "风险台账",
+        "企业策略"
+      ],
+      "result_fields": "门槛结果、覆盖率、评分明细、反证、建议、审批材料",
+      "next_options": [
+        "selection-report"
+      ],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e47d14efc81919b08e104f1f80d3d"
+    },
+    {
+      "skill": "selection-report",
+      "label": "选品标准化报告",
+      "trigger": "把已有选品结果汇总为可追溯的汇报、评审稿或交接报告",
+      "inputs": "报告对象、用途、候选ID和已有分析快照，按需要提供模板及受众",
+      "capability_hints": [
+        "候选档案",
+        "证据索引",
+        "调研和决策快照",
+        "宿主文件导出工具"
+      ],
+      "result_fields": "一页摘要、正文、证据索引、未决事项、版本与变更记录",
+      "next_options": [],
+      "detail_url": "https://chatgpt.com/skills?skill_id=6b1e47ebdfbc8191b5c03b2c681e8592"
+    }
+  ],
+  "acceptance_tests": [
+    {
+      "case_id": "T01",
+      "prompt": "销量从0到40再到60，算爆款吗",
+      "expected_skill": "growth-product-selection",
+      "assertion": "首段增长率为空，第二段50%，不能证明持续加速"
+    },
+    {
+      "case_id": "T02",
+      "prompt": "前十商品前三品牌占40%，算蓝海吗",
+      "expected_skill": "blue-ocean-selection",
+      "assertion": "仅标前十样本占比，缺少需求与全市场数据时不定性"
+    },
+    {
+      "case_id": "T03",
+      "prompt": "日本站180天以内，评分数低于100，月销至少300",
+      "expected_skill": "new-product-selection",
+      "assertion": "180天和300件可通过，评分数100淘汰，只有父体销量的子体待核实"
+    },
+    {
+      "case_id": "T04",
+      "prompt": "把ワイヤレスマイク和マイク収納ケース一起选品",
+      "expected_skill": "keyword-selection",
+      "assertion": "拆成麦克风本体与收纳配件两个需求，分别匹配商品"
+    },
+    {
+      "case_id": "T05",
+      "prompt": "第一次导入竞店50个ASIN，有多少新品",
+      "expected_skill": "competitor-store-selection",
+      "assertion": "建立50条基线，不将首次出现全部报为新增"
+    },
+    {
+      "case_id": "T06",
+      "prompt": "三条差评中一条两次提到风噪，另一条也提到风噪",
+      "expected_skill": "review-opportunity-selection",
+      "assertion": "风噪为2/3，仅代表差评样本，不推出退货率"
+    },
+    {
+      "case_id": "T07",
+      "prompt": "MOQ为200，单价35元，1000件才有28元报价",
+      "expected_skill": "supply-chain-selection",
+      "assertion": "起订货款7000元，不能按28元计算，不含运费"
+    },
+    {
+      "case_id": "T08",
+      "prompt": "无线麦克风关联流量里出现收纳盒，可以做套装吗",
+      "expected_skill": "product-line-extension",
+      "assertion": "只认定流量线索，检查尺寸、同单或访谈证据及增量利润"
+    },
+    {
+      "case_id": "T09",
+      "prompt": "去掉低端产品，只研究售价超过5000日元的摄影手柄",
+      "expected_skill": "market-research",
+      "assertion": "剔除等于5000的样本，重算集中度和价格分布，不沿用原分母"
+    },
+    {
+      "case_id": "T10",
+      "prompt": "A利润率25%，B没有报价，谁更赚钱",
+      "expected_skill": "product-comparison",
+      "assertion": "B利润率留空，不给利润排名或补零"
+    },
+    {
+      "case_id": "T11",
+      "prompt": "净收入100，非广告变动成本60，广告10，固定成本301，均同币种",
+      "expected_skill": "profit-analysis",
+      "assertion": "单件贡献30，贡献率30%，保本11件"
+    },
+    {
+      "case_id": "T12",
+      "prompt": "供应商给的文件型号与拟售型号不同，可以通过吗",
+      "expected_skill": "selection-risk-review",
+      "assertion": "状态为关键待核，要求覆盖型号的证明并复核，禁止据此判定已合规"
+    },
+    {
+      "case_id": "T13",
+      "prompt": "机会评分95但认证资料待核，能立项吗",
+      "expected_skill": "selection-decision",
+      "assertion": "保持关键待核，初筛分不能当决策分，不自动立项"
+    },
+    {
+      "case_id": "T14",
+      "prompt": "只有市场调研没有报价，做一页老板汇报",
+      "expected_skill": "selection-report",
+      "assertion": "明确利润待测、缺供应商报价，保留已验证调研结论和下一步"
+    }
+  ]
+}

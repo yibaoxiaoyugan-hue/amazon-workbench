@@ -1,0 +1,13 @@
+interface:
+  display_name: 羊帆出海 · 选品标准化报告
+  short_description: 面向亚马逊选品，把已有选品结果汇总为可追溯的汇报、评审稿或交接报告，标注证据、数据缺口及下一步。
+  default_prompt: 使用 $selection-report 执行选品标准化报告，按当前站点与选中对象给出可复核结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

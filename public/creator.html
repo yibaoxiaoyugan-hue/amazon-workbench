@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平台管理中心 · 创作者入口</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/favicon.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, Arial, sans-serif;
+    background: #14121F; color: #EDEAF7;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  /* 背景：低调的紫色光斑，不喧宾夺主 */
+  .glow { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  .g1 { width: 520px; height: 520px; background: rgba(124,92,255,.26); top: -180px; left: -120px; }
+  .g2 { width: 460px; height: 460px; background: rgba(255,186,120,.10); bottom: -200px; right: -140px; }
+
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 420px; padding: 24px; }
+  .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 20px;
+    background: linear-gradient(135deg, #8B6CFF, #6C5CE7);
+    box-shadow: 0 8px 24px rgba(108,92,231,.42);
+  }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+  .brand-sub { font-size: 11px; color: #8E87B0; margin-top: 3px; }
+
+  .card {
+    background: #1C1A2B; border: 1px solid #2C2942; border-radius: 16px;
+    padding: 26px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card h1 { font-size: 19px; margin: 0 0 6px; font-weight: 700; }
+  .card .lead { font-size: 12px; color: #8E87B0; margin: 0 0 22px; line-height: 1.7; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11.5px; color: #A9A2C6; margin-bottom: 6px; }
+  .field input {
+    width: 100%; height: 40px; border-radius: 9px; border: 1px solid #322E4A;
+    background: #221F33; color: #EDEAF7; padding: 0 12px; font-size: 13px;
+    font-family: inherit; outline: none; transition: .16s;
+  }
+  .field input:focus { border-color: #6C5CE7; box-shadow: 0 0 0 3px rgba(108,92,231,.18); }
+  .field input::placeholder { color: #5F587E; }
+
+  .btn {
+    width: 100%; height: 42px; border-radius: 9px; border: 0; cursor: pointer;
+    font-size: 13.5px; font-weight: 600; font-family: inherit; color: #fff;
+    background: linear-gradient(135deg, #8B6CFF, #6C5CE7); margin-top: 8px;
+    transition: .16s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  .err {
+    display: none; font-size: 12px; color: #FF8B95; background: rgba(255,90,105,.10);
+    border: 1px solid rgba(255,90,105,.26); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 14px; line-height: 1.6;
+  }
+  .err.show { display: block; }
+
+  .note { font-size: 10.5px; color: #6E6790; margin-top: 18px; line-height: 1.8; text-align: center; }
+  .note b { color: #8E87B0; }
+
+  /* 首次创建时显示的额外字段 */
+  .create-only { display: none; }
+  .create-only.show { display: block; }
+
+  .foot { text-align: center; font-size: 10.5px; color: #4E4869; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="mark">✦</div>
+    <div>
+      <div class="brand-name">羊帆出海</div>
+      <div class="brand-sub">PLATFORM CONSOLE</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1 id="cardTitle">创作者登录</h1>
+    <p class="lead" id="cardLead">平台管理中心仅限创作者访问。<br>这里可以管理客户、会员、收入与全平台运行情况。</p>
+
+    <div class="err" id="err"></div>
+
+    <div id="createBox" class="create-only">
+      <div class="field">
+        <label>创作者名称</label>
+        <input id="name" type="text" placeholder="例如：平台创始人" autocomplete="name" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>邮箱</label>
+      <input id="email" type="email" placeholder="creator@example.com" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>口令</label>
+      <input id="pwd" type="password" placeholder="至少 8 位" autocomplete="current-password" />
+    </div>
+
+    <button class="btn" id="submit">进入平台管理中心</button>
+
+    <div class="note">
+      这不是客户登录入口。<b>客户请访问主工作台</b>。
+    </div>
+  </div>
+
+  <div class="foot">© 2026 羊帆出海 · 平台管理中心</div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var existed = false;
+
+  function api(action, payload) {
+    return fetch('/api/rpc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    }).then(function (r) { return r.json(); });
+  }
+
+  function showErr(msg) {
+    var el = $('err');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  function clearErr() { $('err').classList.remove('show'); }
+
+  /* 先问后端：创作者账号是否已存在 → 决定是「登录」还是「首次创建」 */
+  api('auth.creator.status').then(function (r) {
+    if (r && r.ok && r.exists) {
+      existed = true;
+      $('cardTitle').textContent = '创作者登录';
+      $('cardLead').innerHTML = '平台管理中心仅限创作者访问。<br>检测到已存在创作者账号：<b>' + (r.name || '') + '</b>';
+      $('submit').textContent = '进入平台管理中心';
+    } else {
+      existed = false;
+      $('cardTitle').textContent = '创建创作者账号';
+      $('cardLead').innerHTML = '这是第一次进入平台管理中心。<br>创建一个只属于你的创作者账号，之后只有它能访问后台。';
+      $('createBox').classList.add('show');
+      $('submit').textContent = '创建并进入';
+    }
+  }).catch(function () {
+    showErr('无法连接服务，请确认服务已启动');
+  });
+
+  $('submit').addEventListener('click', function () {
+    clearErr();
+    var email = ($('email').value || '').trim();
+    var pwd = $('pwd').value || '';
+    var name = ($('name').value || '').trim();
+
+    if (!email) return showErr('请输入邮箱');
+    if (pwd.length < 8) return showErr('口令至少 8 位');
+
+    var btn = $('submit');
+    btn.disabled = true;
+    btn.textContent = existed ? '登录中…' : '创建中…';
+
+    var act = existed ? 'auth.login' : 'auth.creator.init';
+    var payload = existed
+      ? { account: email, pwd: pwd, onlyCreator: true }
+      : { name: name || '创作者', email: email, pwd: pwd };
+
+    api(act, payload).then(function (r) {
+      if (!r || !r.ok) {
+        btn.disabled = false;
+        btn.textContent = existed ? '进入平台管理中心' : '创建并进入';
+        return showErr((r && r.error) || '登录失败');
+      }
+      /* 存会话，进入平台管理中心 */
+      localStorage.setItem('aiwb.session', JSON.stringify({
+        token: r.token, user: r.user, at: new Date().toISOString()
+      }));
+      var sc = new URLSearchParams(location.search).get('sharecode');
+      location.replace('/' + (sc ? '?sharecode=' + encodeURIComponent(sc) : '') + '#admin-roi');
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = existed ? '进入平台管理中心' : '创建并进入';
+      showErr('请求失败：' + (e && e.message ? e.message : '网络异常'));
+    });
+  });
+
+  $('pwd').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('submit').click();
+  });
+})();
+</script>
+</body>
+</html>

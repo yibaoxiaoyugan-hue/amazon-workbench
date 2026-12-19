@@ -1,0 +1,36 @@
+# ===== 依赖与运行产物 =====
+node_modules/
+*.log
+npm-debug.log*
+
+# ===== 运行时私有数据（含 API 密钥、真实业务数据，绝不提交） =====
+# data/ 里有 secrets.json（西柚/文本/图片模型密钥）、connector-key（本地加密密钥）与 db.json
+data/
+.runtime-data/
+scripts/.runtime-data/
+
+# ===== 测试与调试临时目录 =====
+.tmp-*/
+.playwright-cli/
+.pw-*/
+coverage/
+*.tmp
+*.tmp.js
+
+# ===== 编辑器 / 系统 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ===== 内部交付报告与真实业务调研数据（含真实 ASIN / 经营数字 / 线上链接，不入公开仓库） =====
+/AI-*.md
+/Anker*.md
+/交付报告.md
+/竞品对标-*.md
+keyword-research/raw/
+keyword-research/live/state.json
+keyword-research/live/output/
+mcp-capability-test/raw_*.json
+mcp-capability-test/*.md

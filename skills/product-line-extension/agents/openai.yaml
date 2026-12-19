@@ -1,0 +1,13 @@
+interface:
+  display_name: 羊帆出海 · 产品线延伸
+  short_description: 面向亚马逊选品，基于自有产品、客户需求或关联流量规划配件、套装与升级款，标注证据、数据缺口及下一步。
+  default_prompt: 使用 $product-line-extension 执行产品线延伸，按当前站点与选中对象给出可复核结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
