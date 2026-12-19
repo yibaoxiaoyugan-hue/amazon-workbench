@@ -52,8 +52,19 @@ node tests/xxx.test.js   # 单个测试
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `PORT` / `LI_PORT` | `3000` | 服务监听端口 |
+| `LI_HOST` | `127.0.0.1` | 监听地址；默认只允许本机访问，容器/云端部署设 `LI_HOST=0.0.0.0` 由反向代理转发 |
 | `LI_DATA_DIR` | 项目外 `.runtime-data/listing-inspection`（若可写）或项目内 `data/` | JSON 数据库目录 |
+| `LI_SETUP_CODE` | 未设置（首次自动生成随机码并打印在启动日志） | 首次创建平台创作者账号的初始化邀请码 |
 | `LI_ACCEPTANCE` | 未设置 | `=1` 时开启验收模拟接口（仅竞品监控测试用，生产不要开） |
+
+## 部署与安全
+
+- **Docker**：`docker build -t amazon-workbench . && docker run -p 3000:3000 -v awb-data:/data amazon-workbench`；数据目录 `/data` 已挂卷（`LI_DATA_DIR`、`LI_HOST=0.0.0.0` 在镜像内已设置）。
+- **HTTPS**：应用本身只提供 HTTP，生产环境请放在 HTTPS 反向代理（Nginx / Caddy / 云平台网关）之后，不要在公网明文暴露。
+- **CORS**：接口不返回 `Access-Control-Allow-Origin: *`，前端与 `/api/rpc` 同源部署即可；浏览器鉴权使用会话 token（请求体 / `Authorization: Bearer`），不依赖 Cookie。
+- **创作者初始化邀请码**：首次进入 `/creator.html` 创建唯一的平台创作者时，需要填写服务端启动日志里打印的「创作者初始化邀请码」（或部署时用 `LI_SETUP_CODE` 固定）。没有邀请码的匿名访客无法抢占创作者账号。
+- **卖家精灵 MCP 密钥**：官方要求密钥放在 URL 查询参数 `secret-key`，无法改为请求头；服务端在日志与错误信息里统一脱敏为 `secret-key=***`，请勿把上游原始 URL 写进公开日志。
+- **许可证**：MIT，见 `LICENSE`。
 
 ## 账号登录
 

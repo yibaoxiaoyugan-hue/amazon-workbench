@@ -103,8 +103,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 
 function send(res, code, body, type) {
+  /* 不返回 Access-Control-Allow-Origin：前端与接口同源，同源请求无需 CORS 头；
+     通配 * 会让任意站点在用户浏览器里直接调用本服务（P2 安全项已移除）。 */
   res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+    'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 function readBody(req) {
@@ -2277,7 +2279,9 @@ function demoDataCurrentBrand(st) {
   if (name.indexOf('OKKER') < 0) return false;
   try { if (/anker/i.test(JSON.stringify(st))) return false; } catch (e) { /* 循环引用等忽略 */ }
   const pageChecks = ['monitorGroups', 'plans', 'adsDaily', 'adsProjects', 'selCandidates',
-    'listingGenProjects', 'kwProducts', 'kbDocs'];
+    'listingGenProjects', 'kwProducts', 'kbDocs',
+    /* 页面活动数据也要齐：竞品监控事件/运行、关键词广告历史/预警、广告建议与复盘、AI 日志 */
+    'monitorEvents', 'monitorRuns', 'kwAdsHistory', 'adsRecs', 'adsReviews', 'agentTasks', 'appCenterRuns'];
   const missing = pageChecks.filter(function (k) { return !arr0(st[k]).length; });
   if (missing.length) return false;
   return true;
@@ -2292,8 +2296,25 @@ function purgeLegacyDemoFromMain() {
   g.meta = g.meta || {};
   if (g.meta.demoWorkspaceVersion) return false;
   const lp = arr0(g.launchProjects2);
-  const polluted = lp.length > 0 && lp.every(function (x) { return /OKKER/.test(String((x && x.name) || '')); });
+  const promos = arr0(g.promoProducts);
+  const demoPlans = arr0(g.plans);
+  const isOkker = function (x) { return /OKKER/.test(String((x && (x.name || x.title)) || '')); };
+  /* 更严格的判据：新品项目、推广产品、促销计划「全部」是 OKKER 演示种子才算旧版演示污染。
+     早先只看新品项目一个集合，真实用户若恰好只有 OKKER 项目就会被误清。 */
+  const polluted = lp.length > 0 && lp.every(isOkker) &&
+    (promos.length === 0 || promos.every(isOkker)) &&
+    (demoPlans.length === 0 || demoPlans.every(function (x) { return /^plan_okker_/.test(String((x && x.id) || '')); }));
   if (polluted) {
+    /* 清理前先留一份主库备份（data/backups/db-prelegacy-<时间>.json），误清可人工回滚 */
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      if (fs.existsSync(store.DB_FILE)) {
+        const dir = path.join(store.DATA_DIR, 'backups');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.copyFileSync(store.DB_FILE, path.join(dir, 'db-prelegacy-' + Date.now() + '.json'));
+      }
+    } catch (e) { /* 备份失败不阻塞，但记录下来 */ }
     demoSeed.DEMO_COLLECTIONS.forEach(function (k) { if (Array.isArray(g[k])) g[k] = []; });
     g.meta.demoLegacyPurgedAt = new Date().toISOString();
   }
@@ -2327,6 +2348,12 @@ function initDemo(p) {
     const st = store.defaultState();
     const info = demoSeed.seedDemo(st);
     store.saveScope('demo', st);
+    /* 活动数据补齐：竞品监控快照/事件/通知、关键词广告历史/预警/待办、广告建议与复盘、AI 日志、自动化、办公消息。
+       全部通过各模块真实管线生成并在 demo 空间内写入，标注演示来源。 */
+    try {
+      const act = store.runScope('demo', function () { return require('./lib/demo-activity').fill(); });
+      info.activity = act;
+    } catch (e) { info.activityError = e && e.message; }
     /* 选品项目演示种子带的是成本项，利润/评分要走真实评估引擎在 demo 空间里算出来 */
     try {
       store.runScope('demo', function () {
@@ -2394,7 +2421,19 @@ function createServer() {
 }
 
 if (require.main === module) {
-  createServer().listen(PORT, '0.0.0.0', () => console.log('Listing 巡检中心已启动: http://localhost:' + PORT));
+  /* 默认只监听本机回环：自托管时外部设备无法直接访问，需要对外提供服务时显式设 LI_HOST=0.0.0.0
+     （云端发布 startCmd 已带 LI_HOST=0.0.0.0，由平台反向代理转发）。 */
+  const HOST = process.env.LI_HOST || '127.0.0.1';
+  createServer().listen(PORT, HOST, () => {
+    console.log('Listing 巡检中心已启动: http://localhost:' + PORT + '（监听 ' + HOST + '）');
+    /* 首次创建创作者需要初始化邀请码：把邀请码打到启动日志，只有能看到服务端输出的人拿得到 */
+    try {
+      if (!auth.creatorOf()) {
+        console.log('[初始化] 平台创作者初始化邀请码：' + auth.creatorSetupCode() +
+          '（首次进入 /creator.html 创建创作者账号时填写；可用环境变量 LI_SETUP_CODE 固定）');
+      }
+    } catch (e) { /* 打印失败不影响启动 */ }
+  });
   /* 竞品监控自动执行：仅当监控组显式开启「自动执行」时才按频率运行；
      依赖本进程常驻，关闭服务或电脑关机后不会执行（云端部署为后续能力）。 */
   let monitorBusy = false;

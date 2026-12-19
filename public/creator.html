@@ -97,6 +97,10 @@
         <label>创作者名称</label>
         <input id="name" type="text" placeholder="例如：平台创始人" autocomplete="name" />
       </div>
+      <div class="field">
+        <label>初始化邀请码</label>
+        <input id="setupCode" type="text" placeholder="见服务端启动日志 / LI_SETUP_CODE" autocomplete="off" />
+      </div>
     </div>
 
     <div class="field">
@@ -164,6 +168,8 @@
 
     if (!email) return showErr('请输入邮箱');
     if (pwd.length < 8) return showErr('口令至少 8 位');
+    var setupCode = existed ? '' : ($('setupCode').value || '').trim();
+    if (!existed && !setupCode) return showErr('请输入初始化邀请码（见服务端启动日志）');
 
     var btn = $('submit');
     btn.disabled = true;
@@ -172,7 +178,7 @@
     var act = existed ? 'auth.login' : 'auth.creator.init';
     var payload = existed
       ? { account: email, pwd: pwd, onlyCreator: true }
-      : { name: name || '创作者', email: email, pwd: pwd };
+      : { name: name || '创作者', email: email, pwd: pwd, setupCode: setupCode };
 
     api(act, payload).then(function (r) {
       if (!r || !r.ok) {

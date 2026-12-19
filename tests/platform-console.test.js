@@ -71,10 +71,19 @@ const pc = require(path.join(ROOT, 'lib/platform-console.js'));
       assert(adminTok, '应拿到管理员会话');
     });
 
+    await t('没有初始化邀请码时匿名创建创作者被拒绝（防抢占）', async function () {
+      const st = await rpc('auth.creator.status');
+      assert.strictEqual(st.body.exists, false, '初始应无创作者');
+      const r = await rpc('auth.creator.init', { name: '抢注者', email: 'evil@pc.test', pwd: 'Creator#2026' });
+      assert.strictEqual(r.body.ok, false, '无邀请码不能创建创作者');
+      assert.strictEqual(r.body.code, 'SETUP_CODE_REQUIRED');
+    });
+
     await t('创作者入口可创建账号，并落到 admin-roi', async function () {
       const st = await rpc('auth.creator.status');
       assert.strictEqual(st.body.exists, false, '初始应无创作者');
-      const r = await rpc('auth.creator.init', { name: '平台创作者', email: 'creator@pc.test', pwd: 'Creator#2026' });
+      const r = await rpc('auth.creator.init', { name: '平台创作者', email: 'creator@pc.test', pwd: 'Creator#2026',
+        setupCode: auth.creatorSetupCode() });
       assert.strictEqual(r.body.ok, true, JSON.stringify(r.body));
       assert.strictEqual(r.body.home, '#admin-roi');
       creatorTok = r.body.token;

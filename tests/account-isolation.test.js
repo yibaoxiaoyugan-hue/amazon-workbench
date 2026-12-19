@@ -149,7 +149,7 @@ async function t(name, fn) {
 
   console.log('\n[账号隔离] 平台管理中心点开其他账号');
   await t('点开一个客户账号，看到的是该客户自己的数据，不是当前登录人的数据', async function () {
-    const cr = auth.initCreator({ username: 'creator1', pwd: 'pass12345', name: '创作者' });
+    const cr = auth.initCreator({ username: 'creator1', pwd: 'pass12345', name: '创作者', setupCode: auth.creatorSetupCode() });
     assert(cr.ok && cr.token, '创作者应创建成功：' + (cr.error || ''));
     /* 给 admin1 的空间放一条只属于 admin1 的任务记录 */
     const g0 = store.loadGlobal();

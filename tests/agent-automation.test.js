@@ -50,15 +50,20 @@ const auto = require(path.join(ROOT, 'lib', 'automation.js'));
     assert(/问题/.test(r.error));
   });
 
-  await t('isDue 只在指定时刻触发，且同一天不重复', function () {
+  await t('isDue 到点后宽限期内可补跑，超时/未到点不跑，且同一天不重复', function () {
     const task = { enabled: true, schedule: { freq: 'daily', hour: 9, minute: 0 }, runs: [] };
+    const early = new Date(2026, 11, 14, 8, 59, 0);
     const hit = new Date(2026, 11, 14, 9, 0, 0);
-    const miss = new Date(2026, 11, 14, 9, 1, 0);
+    const late = new Date(2026, 11, 14, 9, 1, 0);
+    const tooLate = new Date(2026, 11, 14, 10, 0, 0);
+    assert.strictEqual(auto.isDue(task, early), false, '8:59 不应触发');
     assert.strictEqual(auto.isDue(task, hit), true, '9:00 应触发');
-    assert.strictEqual(auto.isDue(task, miss), false, '9:01 不应触发');
-    /* 已跑过的不再跑 */
+    assert.strictEqual(auto.isDue(task, late), true, '9:01 漏拍后应在宽限内补跑');
+    assert.strictEqual(auto.isDue(task, tooLate), false, '超过宽限（30 分钟）不再补跑');
+    /* 已跑过的不再跑（用本地日，避免 UTC 日期与时区错位） */
+    const dayStr = hit.getFullYear() + '-' + (hit.getMonth() + 1) + '-' + hit.getDate();
     const done = { enabled: true, schedule: task.schedule,
-      runs: [{ day: hit.toISOString().slice(0, 10), slot: 'auto' }] };
+      runs: [{ day: dayStr, slot: 'auto' }] };
     assert.strictEqual(auto.isDue(done, hit), false, '同一天不应重复执行');
   });
 
